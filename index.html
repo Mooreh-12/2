@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10131c">
+<title>Królewscy Ocalali — gra przetrwania</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310131c'/%3E%3Cpath d='M12 44 8 20l14 10 10-16 10 16 14-10-4 24z' fill='%23ffca66'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="c" aria-label="Arena gry Królewscy Ocalali"></canvas>
+  <div id="hurtFlash"></div>
+
+  <div id="topbar">
+    <div class="brand-mini">KRÓLEWSCY<br>OCALALI</div>
+    <div class="waveblock"><div class="eyebrow">FALA <span id="waveNum">1</span> / 10</div><div class="wave-val" id="phaseText">PRZETRWAJ</div></div>
+    <div class="meter-wrap"><div class="eyebrow"><span>ŻYCIE</span><span id="hpText">0/0</span></div><div class="meter hp"><i id="hpFill"></i></div></div>
+    <div class="timer" id="timer">00:35</div>
+    <div class="meter-wrap xp-wrap"><div class="eyebrow"><span>POZ <span id="level">1</span></span><span id="xpText">0/30</span></div><div class="meter xp"><i id="xpFill"></i></div></div>
+    <div class="coin-pill" title="Dukaty">◈ <span id="coins">0</span></div>
+    <button class="iconbtn" id="muteBtn" aria-label="Wycisz dźwięk" title="Dźwięk">🔊</button>
+    <button class="iconbtn" id="pauseBtn" aria-label="Pauza" title="Pauza (Spacja)">Ⅱ</button>
+  </div>
+
+  <div id="bossbar"><div class="bosslabel" id="bossLabel">⚠ KRUSZYCIEL KORONY</div><div class="bossbar"><i id="bossFill"></i></div></div>
+
+  <div id="hudbottom">
+    <div class="weapons-row" id="weaponSlots"></div>
+    <button class="ability-btn ready" id="abilityBtn" aria-label="Fala Korony (E)" title="Fala Korony (E)">
+      <span class="ab-icon">♛</span><span class="ab-cd" id="abilityCd"></span><span class="ab-key">E</span>
+    </button>
+  </div>
+
+  <div id="banner" aria-live="polite"><div class="banner-kicker" id="bannerKicker"></div><div class="banner-title" id="bannerTitle"></div><div class="banner-sub" id="bannerSub"></div></div>
+  <div id="toast" role="status"></div>
+
+  <div id="mobile-controls">
+    <div class="stick left" id="moveStick"><div class="nub"></div><div class="stick-label">RUCH</div></div>
+    <div class="stick right" id="aimStick"><div class="nub"></div><div class="stick-label">CEL · AUTO</div></div>
+  </div>
+
+  <div class="overlay" id="menu">
+    <div class="panel">
+      <div class="menu-head">
+        <div>
+          <div class="kicker">Ostatni bastion korony · gra przetrwania z ulepszeniami</div>
+          <h1 class="title">KRÓLEWSCY <span>OCALALI</span></h1>
+          <p class="sub">Korona należy do ciebie. Utrzymaj arenę, zbuduj potężną kombinację ulepszeń i przetrwaj dziesięć coraz groźniejszych nocy.</p>
+        </div>
+        <div class="stats">
+          <span class="stat-pill">◈ <b id="menuCoins">0</b> DUKATY</span>
+          <span class="stat-pill">✦ REKORD: FALA <b id="bestWave">0</b></span>
+        </div>
+      </div>
+      <div class="rule"></div>
+      <div class="row wrap">
+        <div class="kicker">Wybierz bohatera</div>
+        <div class="settings">
+          <span class="setting-label">Grafika</span>
+          <button class="btn" data-quality="LOW">NISKA</button>
+          <button class="btn active" data-quality="MEDIUM">ŚREDNIA</button>
+          <button class="btn" data-quality="HIGH">WYSOKA</button>
+          <button class="btn active" id="soundBtn">DŹWIĘK: WŁ.</button>
+        </div>
+      </div>
+      <div class="hero-grid" id="heroes"></div>
+      <div class="row menu-actions">
+        <div class="menu-foot">
+          <span class="hint-desktop">WSAD / STRZAŁKI — RUCH · MYSZ — CELOWANIE · E — FALA KORONY · SPACJA — PAUZA</span>
+          <span class="hint-touch">LEWY DRĄŻEK — RUCH · PRAWY — CELOWANIE · PRZYCISK KORONY — FALA KORONY</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="openMetaBtn">♜ SKARBIEC</button>
+          <button class="btn primary" id="startBtn">WEJDŹ NA ARENĘ&nbsp; →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="meta" style="display:none">
+    <div class="panel">
+      <div class="shop-head">
+        <div><div class="kicker">Dziedzictwo Korony</div><h2 class="title" style="font-size:clamp(34px,5vw,54px);margin-top:7px">Skarbiec</h2><p class="sub">Ulepszenia skarbca kupujesz raz i działają w każdej kolejnej wyprawie. Dukaty zdobywasz na arenie.</p></div>
+        <div class="head-tools">
+          <div class="shop-wallet"><span>◈</span> <b id="metaCoins">0</b><small>DUKATY</small></div>
+          <button class="btn small" id="metaCloseBtn" title="Wróć do menu">← MENU</button>
+        </div>
+      </div>
+      <div class="meta-grid" id="metaGrid"></div>
+      <div class="row menu-actions">
+        <div class="menu-foot">Ulepszenia skarbca nie przepadają po śmierci ani po wycofaniu się z wyprawy.</div>
+        <button class="btn primary" id="metaBackBtn">WRÓĆ DO MENU&nbsp; →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="shop" style="display:none">
+    <div class="panel">
+      <div class="shop-head">
+        <div><div class="kicker" id="shopKicker">FALA UKOŃCZONA</div><h2 class="title" style="font-size:clamp(34px,5vw,52px);margin-top:7px">Zbrojownia</h2><p class="sub" id="shopSub">Wydaj dukaty z głową. Następna noc nie będzie czekać.</p></div>
+        <div class="shop-wallet"><span>◈</span> <b id="shopCoins">0</b><small>DUKATY</small></div>
+      </div>
+      <div class="build-strip" id="shopBuild"></div>
+      <div class="choice-grid" id="choices"></div>
+      <div class="row shop-foot">
+        <div class="menu-foot" id="shopHint">4 oferty · ekwipunek zostaje na wyprawę</div>
+        <div class="actions">
+          <button class="btn" id="rerollBtn">↻ PRZELOSUJ · ◈8</button>
+          <button class="btn primary" id="nextWave">NASTĘPNA FALA&nbsp; →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pause" style="display:none">
+    <div class="panel narrow">
+      <div class="kicker">Złap oddech</div>
+      <h2 class="title" style="font-size:48px">PAUZA</h2>
+      <p class="sub">Arena wstrzymała oddech. Twoje ulepszenia i dukaty czekają.</p>
+      <div class="rule"></div>
+      <p class="fineprint">Wycofanie się zabezpiecza zebrane dukaty, ale zakupy z bieżącej Zbrojowni przepadają.</p>
+      <div class="row wrap" style="margin-top:16px">
+        <button class="btn" id="quitBtn">WYCOFAJ SIĘ DO MENU</button>
+        <button class="btn" id="pauseMuteBtn" type="button">DŹWIĘK: WŁ.</button>
+        <button class="btn primary" id="resumeBtn">WRÓĆ DO WALKI&nbsp; →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="result" style="display:none">
+    <div class="panel narrow" style="text-align:center">
+      <div class="result-icon" id="resultIcon">👑</div>
+      <div class="kicker" id="resultKicker">KORONA PRZETRWAŁA</div>
+      <div class="result-title" id="resultTitle">ZWYCIĘSTWO</div>
+      <p class="result-copy" id="resultCopy"></p>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="result-note" id="resultNote"></div>
+      <div class="result-actions">
+        <button class="btn" id="resultMetaBtn">♜ SKARBIEC</button>
+        <button class="btn primary" id="returnBtn">WRÓĆ DO TWIERDZY&nbsp; →</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>

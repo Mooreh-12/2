@@ -1,4 +1,29 @@
-# 2
+# Królewscy Ocalali
+
+Polska wersja gry przetrwania z areny (survivor roguelite). Wybierz bohatera, przetrwaj 10 nocy, rozwijaj broń i kupuj ulepszenia w Zbrojowni oraz Skarbcu.
+
+## Uruchomienie
+
+Gra to statyczna strona (`index.html`, `styles.css`, `game.js`). Wystarczy otworzyć `index.html` lub uruchomić dowolny serwer statyczny, np.:
+
+```bash
+python3 -m http.server 3002
+```
+
+## Sterowanie
+
+- **WSAD / strzałki** — ruch
+- **Mysz** — celowanie (przytrzymaj lewy przycisk, aby celować ręcznie)
+- **E / Q** — Fala Korony (potężny cios obszarowy, osłona i leczenie)
+- **Spacja / Esc** — pauza
+- **Na telefonie** — lewy drążek: ruch, prawy: celowanie, przycisk korony: Fala Korony
+
+## Ulepszenia
+
+- **Zbrojownia** (między falami): nowe bronie, rozwój posiadanych broni do poziomu 5 (z przebudzeniem), 20 statystyk i zdolności, rzadkie i legendarne oferty, przelosowanie ofert.
+- **Skarbiec** (menu główne): 8 stałych ulepszeń kupowanych za dukaty, które działają w każdej kolejnej wyprawie.
+- **Poziomy bohatera**: zdobywane z klejnotów doświadczenia; zwiększają zdrowie i obrażenia.
+- **Fala Korony**: aktywna umiejętność z czasem odnowienia, uleczająca 10% zdrowia i przerywająca pociski wrogów.
 
 <!-- omgithub:readme:start -->
 ## 🚀 Build, play, and remix with OMGithub
