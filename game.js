@@ -432,7 +432,13 @@ function damageEnemy(e,amount,knock=0){
  if(knock){const a=Math.atan2(e.y-player.y,e.x-player.x);e.knock+=knock;e.kx=Math.cos(a);e.ky=Math.sin(a)}
  if(e.hp<=0){
   const ix=enemies.indexOf(e);if(ix<0)return;enemies.splice(ix,1);
-  if(e.type==='boss')bossAlive=false;
+  if(e.type==='boss'){
+   bossAlive=false;
+   waveTime=Math.max(waveTime,waveDuration);
+   shake=Math.max(shake,18);
+   floatText(e.x,e.y-24,'BOSS POKONANY!','#ffd982');
+   toast('☠ Kruszyciel Korony pokonany! Dokończ pozostałych wrogów.');
+  }
   sfx(e.type==='bomber'||e.type==='boss'?'explosion':'hit');
   kills++;
   if(player.killHeal>0)player.hp=Math.min(player.maxHp,player.hp+player.killHeal);
@@ -466,8 +472,8 @@ function clearWave(){
 
 /* ---------- PAUZA / WYNIK / WYCOFANIE ---------- */
 function togglePause(){
- if(scene==='playing'){scene='paused';$('pause').style.display='flex';syncOverlayClass();keys.clear();stickMove.x=0;stickMove.y=0}
- else if(scene==='paused'){$('pause').style.display='none';scene='playing';last=performance.now();syncOverlayClass()}
+ if(scene==='playing'){scene='paused';$('pause').style.display='flex';syncOverlayClass();setMobileControls(false);keys.clear();stickMove.x=0;stickMove.y=0}
+ else if(scene==='paused'){$('pause').style.display='none';scene='playing';last=performance.now();syncOverlayClass();setMobileControls(isTouchUI())}
 }
 function returnToMenu(saveCoins=true){
  if(player&&saveCoins){save.coins=Math.max(0,coins);saveNow()}
@@ -485,7 +491,7 @@ function finishRun(win){
  if(!player)return;
  let bonus=0;
  if(win){bonus=Math.ceil(100*player.coinMult);coins+=bonus;runCoins+=bonus}
- const reached=win?MAX_WAVE:wave,newly=[];
+ const reached=win?MAX_WAVE:wave,newly=[],prevBest=save.best,newRecord=reached>prevBest;
  save.coins=Math.max(0,coins);save.best=Math.max(save.best,reached);save.games++;save.totalKills+=kills;save.playTime+=gameTime;if(win)save.wins++;
  const addUnlock=i=>{if(!save.unlocks.includes(i)){save.unlocks.push(i);newly.push(heroes[i].name)}};
  if(reached>=4)addUnlock(1);if(reached>=7)addUnlock(2);if(win){addUnlock(1);addUnlock(2)}
@@ -496,7 +502,7 @@ function finishRun(win){
  $('resultTitle').textContent=win?'ZWYCIĘSTWO':'UPADEK';
  $('resultCopy').textContent=win?'Przetrwałeś dziesięć nocy. Królestwo znów należy do ciebie, a łupy bezpiecznie spoczywają w skarbcu.':`Horda zdobyła arenę, ale każda wyprawa czyni cię silniejszym. Zebrane dukaty (◈ ${fmt(runCoins)}) trafiły do skarbca.`;
  $('resultStats').innerHTML=`<div>FALE<b>${win?MAX_WAVE:wave} / ${MAX_WAVE}</b></div><div>POKONANI WROGOWIE<b>${fmt(kills)}</b></div><div>ZDOBYTE DUKATY<b>+${fmt(runCoins)}</b></div><div>CZAS<b>${fmtTime(gameTime)}</b></div>`;
- const notes=[];if(win)notes.push(`Premia za zwycięstwo: +◈ ${fmt(bonus)}`);if(newly.length)notes.push(`Nowy bohater: ${newly.join(', ')}!`);
+ const notes=[];if(win)notes.push(`Premia za zwycięstwo: +◈ ${fmt(bonus)}`);if(newRecord)notes.push(`Nowy rekord: fala ${reached}!`);if(newly.length)notes.push(`Nowy bohater: ${newly.join(', ')}!`);
  $('resultNote').textContent=notes.join(' · ');
 }
 /* ---------- STEROWANIE ---------- */
@@ -517,12 +523,15 @@ function setupStick(el,type){
 setupStick($('moveStick'),'move');setupStick($('aimStick'),'aim');
 
 addEventListener('keydown',e=>{
- const k=e.key.toLowerCase();
- if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
- if(k===' '){if(scene==='playing'||scene==='paused')togglePause();return}
+ const k=e.key.toLowerCase(),tag=(e.target&&e.target.tagName)||'',interactive=['BUTTON','INPUT','SELECT','TEXTAREA','A'].includes(tag);
+ if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+ if(k===' '){
+  if((scene==='playing'||scene==='paused')&&!interactive){e.preventDefault();togglePause()}
+  return;
+ }
  if(k==='escape'){if(scene==='playing')togglePause();else if(scene==='meta')closeMeta();return}
  if(k==='e'||k==='q'){if(scene==='playing')useAbility();return}
- if(k==='enter'){if(scene==='menu'&&$('menu').style.display!=='none'){e.preventDefault();startRun()}return}
+ if(k==='enter'){if(scene==='menu'&&!interactive&&$('menu').style.display!=='none'){e.preventDefault();startRun()}return}
  if(scene==='playing'&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))keys.add(k);
 });
 addEventListener('keyup',e=>{keys.delete(e.key.toLowerCase())});
